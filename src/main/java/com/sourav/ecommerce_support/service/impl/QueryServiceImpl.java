@@ -1,9 +1,13 @@
 package com.sourav.ecommerce_support.service.impl;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.messages.AssistantMessage;
+import org.springframework.ai.chat.messages.Message;
+import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
@@ -16,6 +20,8 @@ public class QueryServiceImpl implements QueryService{
 	private final ChatClient chatClient;
 	private final VectorStore vectorStore;
 	
+	List<Message> conversationHistory = new ArrayList<>();
+	
 	public QueryServiceImpl(ChatClient.Builder chatBuilder, VectorStore vectorStore) {
 		this.chatClient = chatBuilder.build();
 		this.vectorStore = vectorStore;
@@ -23,6 +29,8 @@ public class QueryServiceImpl implements QueryService{
 
 	@Override
 	public String chat(String query) {
+		
+		conversationHistory.add(new UserMessage(query));
 		
 		List<Document> supportiveChunks = getContext(query);
 		
@@ -35,17 +43,21 @@ public class QueryServiceImpl implements QueryService{
 				Answer the customer query only using the company policies provided to you.
 				If the query is related to our service then try to assist using the available documents otherwise just say I don't have that information in the company documents.
 				Always answer within maximum two line not more than that and don't answer which is not related to our business.
-				
+				Never give assurity if it is not fully confirmed.
 				Here are the relevent company policy documents:
 				%s
 				""".formatted(context);
 				;
 		
-		return chatClient.prompt()
+		String response = chatClient.prompt()
 				.system(SYSTEM_PROMPT)
-				.user(query)
+				.messages(conversationHistory)
 				.call()
 				.content();
+		
+		conversationHistory.add(new AssistantMessage(context));
+		
+		return response;
 	}
 	
 	private List<Document> getContext(String query){
