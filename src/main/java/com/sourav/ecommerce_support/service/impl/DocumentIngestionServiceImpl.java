@@ -26,7 +26,6 @@ public class DocumentIngestionServiceImpl implements DocumentIngestionService{
 		this.tokenTextSplitter = TokenTextSplitter.builder()
 				.withChunkSize(300)
 				.build();
-		
 	}
 
 	@Override
@@ -35,6 +34,8 @@ public class DocumentIngestionServiceImpl implements DocumentIngestionService{
 		PathMatchingResourcePatternResolver resolver = new PathMatchingResourcePatternResolver();
 		try {
 			Resource[] pdfFiles = resolver.getResources("classpath*:knowledge/*.pdf");
+			
+			System.out.println("Total pdfs found: " + pdfFiles.length);
 			
 			for(Resource pdfFile : pdfFiles) {
 				PagePdfDocumentReader reader = new PagePdfDocumentReader(pdfFile);
@@ -46,7 +47,7 @@ public class DocumentIngestionServiceImpl implements DocumentIngestionService{
 			}
 		}
 		catch (IOException e) {
-			System.out.println("IOException: " + e.getMessage());
+			throw new RuntimeException("Failed to read PDF documents" + e.getMessage());
 		}
 		
 		return "Documents ingested successfully.";
