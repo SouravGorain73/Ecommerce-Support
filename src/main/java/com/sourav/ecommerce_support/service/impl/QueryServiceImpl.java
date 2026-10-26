@@ -13,6 +13,8 @@ import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.stereotype.Service;
 import com.sourav.ecommerce_support.service.QueryService;
+import com.sourav.ecommerce_support.tools.DeliveryStatusTool;
+import com.sourav.ecommerce_support.tools.RefundAmountTool;
 
 @Service
 public class QueryServiceImpl implements QueryService{
@@ -20,11 +22,17 @@ public class QueryServiceImpl implements QueryService{
 	private final ChatClient chatClient;
 	private final VectorStore vectorStore;
 	
+	//Creating the objects of the available tools
+	private final DeliveryStatusTool deliveryStatusTool;
+	private final RefundAmountTool refundAmountTool;
+	
 	List<Message> conversationHistory = new ArrayList<>();
 	
-	public QueryServiceImpl(ChatClient.Builder chatBuilder, VectorStore vectorStore) {
+	public QueryServiceImpl(ChatClient.Builder chatBuilder, VectorStore vectorStore, DeliveryStatusTool deliveryStatusTool, RefundAmountTool refundAmountTool) {
 		this.chatClient = chatBuilder.build();
 		this.vectorStore = vectorStore;
+		this.deliveryStatusTool = deliveryStatusTool;
+		this.refundAmountTool = refundAmountTool;
 	}
 
 	@Override
@@ -52,6 +60,7 @@ public class QueryServiceImpl implements QueryService{
 		String response = chatClient.prompt()
 				.system(SYSTEM_PROMPT)
 				.messages(conversationHistory)
+				.tools(deliveryStatusTool, refundAmountTool)
 				.call()
 				.content();
 		
