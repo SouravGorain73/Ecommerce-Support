@@ -6,8 +6,15 @@ import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
 import org.springframework.stereotype.Component;
 
+import com.sourav.ecommerce_support.tracker.ToolTracker;
+
+import lombok.RequiredArgsConstructor;
+
 @Component
+@RequiredArgsConstructor
 public class RefundAmountTool {
+	
+	private final ToolTracker toolTracker;
 	
 	private final Map<String, Double> refunds = Map.of(
         "ORD101", 499.00,
@@ -26,12 +33,16 @@ public class RefundAmountTool {
 		    )
     		String orderId) {
         Double amount = refunds.get(orderId);
+        
+        String response = "";
 
         if (amount == null) {
-            return "Refund information not found for order " + orderId;
+        	response = "Refund information not found for order " + orderId;
         }
 
-        return "Refund amount for " + orderId + ": ₹" + amount;
+        response = "Refund amount for " + orderId + ": ₹" + amount;
+        toolTracker.record("getRefundAmount", orderId, response);
+        return response;
     }
 
 }

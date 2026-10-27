@@ -6,8 +6,15 @@ import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
 import org.springframework.stereotype.Component;
 
+import com.sourav.ecommerce_support.tracker.ToolTracker;
+
+import lombok.RequiredArgsConstructor;
+
 @Component
+@RequiredArgsConstructor
 public class DeliveryStatusTool {
+	
+	private final ToolTracker toolTracker;
 	
 	private final Map<String, String> orders = Map.of(
         "ORD101", "SHIPPED",
@@ -25,9 +32,11 @@ public class DeliveryStatusTool {
     				description = "The unique order ID provided by the customer, for example ORD101."
     		)
     		String orderId) {
-        return orders.getOrDefault(
+        String orderStatus = orders.getOrDefault(
             orderId, "ORDER_NOT_FOUND"
         );
+        toolTracker.record("getOrderStatus", orderId, orderStatus);
+        return orderStatus;
     }
 
 }
