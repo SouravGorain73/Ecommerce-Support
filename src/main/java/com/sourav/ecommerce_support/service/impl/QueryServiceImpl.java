@@ -1,13 +1,9 @@
 package com.sourav.ecommerce_support.service.impl;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
 import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.ai.chat.messages.AssistantMessage;
-import org.springframework.ai.chat.messages.Message;
-import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
@@ -30,7 +26,7 @@ public class QueryServiceImpl implements QueryService{
 	private final DeliveryStatusTool deliveryStatusTool;
 	private final RefundAmountTool refundAmountTool;
 	
-	List<Message> conversationHistory = new ArrayList<>();
+//	List<Message> conversationHistory = new ArrayList<>();
 	
 	public QueryServiceImpl(
 			ChatClient.Builder chatBuilder, 
@@ -51,7 +47,7 @@ public class QueryServiceImpl implements QueryService{
 		
 		toolTracker.clear();
 		
-		conversationHistory.add(new UserMessage(query));
+//		conversationHistory.add(new UserMessage(query));
 		
 		List<Document> supportiveChunks = getContext(query);
 		
@@ -59,50 +55,46 @@ public class QueryServiceImpl implements QueryService{
 				.map(Document::getText)
 				.collect(Collectors.joining("\n\n"));
 		
-		String SYSTEM_PROMPT =
-                "You are an e-commerce customer support agent.\n\n" +
+		String SYSTEM_PROMPT = """
+			    You are SnapShop's e-commerce customer support agent.
 
-                        "Use the supplied POLICY CONTEXT for questions about company policies.\n\n" +
+			    POLICY RULES:
+			    - Answer policy questions using only the supplied POLICY CONTEXT.
+			    - Ignore context unrelated to the user's question.
+			    - Never invent company policies, order details, or refund timelines.
+			    - If the context does not contain the answer, say:
+			      "I don't have that information in the company documents."
 
-                        "Use tools only when the user asks for information about a " +
-                        "specific order and provides an order ID such as ORD-101.\n\n" +
+			    TOOL RULES:
+			    - Use get_order_status for the current status of a specific order.
+			    - Use get_refund_amount for the refund amount of a specific order.
+			    - Use get_delivery_estimate only if that tool is registered.
+			    - Call a tool only when the required order ID is provided.
+			    - For general policy questions, do not call order tools.
+			    - If the user provides sufficient information, such as
+			      receiving an item three weeks ago, apply the policy directly.
+			    - For return eligibility, use order status only when an order ID
+			      is provided and delivery information is needed to decide eligibility.
+			    - Never guess tool results.
 
-                        "Do not call an order tool for general policy questions.\n\n" +
+			    RESPONSE RULES:
+			    - Answer directly and concisely.
+			    - Do not include irrelevant information.
+			    - Ask for missing information when necessary.
 
-                        "If the user already provides enough information in the question, " +
-                        "use that information directly instead of calling a tool.\n\n" +
-
-                        "For example, if the user says an item was received three weeks ago, " +
-                        "treat that as known information and compare it with the return policy. " +
-                        "Do not call getOrderStatus unless an order ID is provided and " +
-                        "order-specific information is actually required.\n\n" +
-
-                        "Tool selection rules:\n" +
-
-                        "1. Current status of a specific order -> getOrderStatus\n" +
-                        "2. Expected delivery date of a specific order -> getDeliveryEstimate\n" +
-                        "3. Refund amount for a specific order -> getRefundAmount\n\n" +
-
-                        "If return eligibility is asked for a specific order ID, " +
-                        "and delivery information is not already provided by the user, " +
-                        "use getOrderStatus and combine the result with the return policy.\n\n" +
-
-                        "Never guess order-specific information.\n\n" +
-
-                        "The retrieved policy context may sometimes be unrelated. " +
-                        "Ignore irrelevant policy information.\n\n" +
-
-                        "POLICY CONTEXT:\n" +
-                        context;
+			    POLICY CONTEXT:
+			    %s
+			    """.formatted(context);
 		
 		String answer = chatClient.prompt()
 				.system(SYSTEM_PROMPT)
-				.messages(conversationHistory)
+//				.messages(conversationHistory)
+				.user(query)
 				.tools(deliveryStatusTool, refundAmountTool)
 				.call()
 				.content();
 		
-		conversationHistory.add(new AssistantMessage(answer));
+//		conversationHistory.add(new AssistantMessage(answer));
 		
 		return new AgentResponse(
 				answer,

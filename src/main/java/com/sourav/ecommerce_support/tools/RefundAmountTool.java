@@ -25,24 +25,26 @@ public class RefundAmountTool {
 
 	@Tool(
 	    name = "get_refund_amount",
-	    description = "Retrieves the refund amount for a customer order. Use when the customer asks how much money will be refunded. Requires an order ID."
+	    description = "Retrieves the refund amount recorded for a customer order. Use when a customer asks about the refund amount for a specific order."
 	)
-    public String getRefundAmount(
-    		@ToolParam(
-		        description = "The unique order ID for which the customer wants to know the refund amount, for example ORD101."
-		    )
-    		String orderId) {
-        Double amount = refunds.get(orderId);
-        
-        String response = "";
+	public String getRefundAmount(
+	        @ToolParam(
+	            description = "The unique order ID, for example ORD101."
+	        )
+	        String orderId) {
 
-        if (amount == null) {
-        	response = "Refund information not found for order " + orderId;
-        }
+	    Double amount = refunds.get(orderId);
 
-        response = "Refund amount for " + orderId + ": ₹" + amount;
-        toolTracker.record("getRefundAmount", orderId, response);
-        return response;
-    }
+	    String response;
+
+	    if (amount == null) {
+	        response = "Refund information not found for order " + orderId;
+	    } else {
+	        response = "Refund amount for " + orderId + ": ₹" + amount;
+	    }
+
+	    toolTracker.record("getRefundAmount", orderId, response);
+	    return response;
+	}
 
 }

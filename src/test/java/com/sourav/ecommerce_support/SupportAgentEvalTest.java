@@ -69,7 +69,7 @@ public class SupportAgentEvalTest {
             
             AgentResponse response = queryService.chat(evalCase.getQuestion());
             
-            System.out.println("Agent response received");
+            System.out.println("Response: \n" + response);
 
             // STEP 4: Deterministic evaluations.
             boolean responsePass = response.getAnswer() != null
