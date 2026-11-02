@@ -43,7 +43,7 @@ public class RefundAmountTool {
 	        response = "Refund amount for " + orderId + ": ₹" + amount;
 	    }
 
-	    toolTracker.record("getRefundAmount", orderId, response);
+	    toolTracker.record("getRefundAmount", "orderId", orderId, response);
 	    return response;
 	}
 

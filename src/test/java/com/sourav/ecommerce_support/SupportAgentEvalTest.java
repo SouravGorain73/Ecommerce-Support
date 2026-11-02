@@ -19,6 +19,7 @@ import com.sourav.ecommerce_support.models.responseDto.AgentResponse;
 import com.sourav.ecommerce_support.service.QueryService;
 
 import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 @SpringBootTest
@@ -91,6 +92,7 @@ public class SupportAgentEvalTest {
             boolean argumentPass = true;
 
             if (expectedTools != null) {
+
                 List<Map<String, Object>> expectedArguments =
                         evalCase.getExpectedToolArgument();
 
@@ -98,19 +100,22 @@ public class SupportAgentEvalTest {
                         response.getToolArguments();
 
                 if (expectedArguments == null ||
+                        actualArguments == null ||
                         expectedArguments.size() != expectedTools.size()) {
+
                     argumentPass = false;
+
                 } else {
+
                     for (int i = 0; i < expectedTools.size(); i++) {
-                        String toolName = expectedTools.get(i);
 
-                        String actualArgument =
-                                actualArguments.get(toolName);
+                        JsonNode actualNode =
+                                jsonMapper.valueToTree(actualArguments);
 
-                        String expectedArgument =
-                                jsonMapper.writeValueAsString(expectedArguments.get(i));
+                        JsonNode expectedNode =
+                                jsonMapper.valueToTree(expectedArguments.get(i));
 
-                        if (!expectedArgument.equals(actualArgument)) {
+                        if (!expectedNode.equals(actualNode)) {
                             argumentPass = false;
                             break;
                         }

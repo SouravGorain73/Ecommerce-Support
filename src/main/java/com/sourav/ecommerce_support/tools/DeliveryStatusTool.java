@@ -35,7 +35,7 @@ public class DeliveryStatusTool {
         String orderStatus = orders.getOrDefault(
             orderId, "ORDER_NOT_FOUND"
         );
-        toolTracker.record("getOrderStatus", orderId, orderStatus);
+        toolTracker.record("getOrderStatus", "orderId", orderId, orderStatus);
         return orderStatus;
     }
 

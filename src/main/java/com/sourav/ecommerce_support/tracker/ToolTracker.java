@@ -17,12 +17,12 @@ public class ToolTracker {
 	private final Map<String, String> toolArguments = new LinkedHashMap<>();
 	private final Map<String, String> toolResults = new LinkedHashMap<>();
 	
-	public void record(String toolName, String argument, String result) {
+	public void record(String toolName, String argumentName, String argument, String result) {
 		
 		if(!toolsUsed.contains(toolName)) {
 			toolsUsed.add(toolName);
 		}
-		toolArguments.put(toolName, argument);
+		toolArguments.put(argumentName, argument);
 		toolResults.put(toolName, result);
 		
 	}
