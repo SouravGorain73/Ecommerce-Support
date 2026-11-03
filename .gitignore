@@ -35,3 +35,4 @@ build/
 #My Application
 /src/main/resources/knowledge
 /src/main/resources/golden-dataset.json
+/src/test

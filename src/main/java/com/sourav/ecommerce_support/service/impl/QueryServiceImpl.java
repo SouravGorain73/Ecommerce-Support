@@ -63,7 +63,7 @@ public class QueryServiceImpl implements QueryService{
 			    - Ignore context unrelated to the user's question.
 			    - Never invent company policies, order details, or refund timelines.
 			    - If the context does not contain the answer, say:
-			      "I don't have that information in the company documents."
+			      "I don't have that information in the company documents." only if the query is relevent.
 
 			    TOOL RULES:
 			    - Use get_order_status for the current status of a specific order.
