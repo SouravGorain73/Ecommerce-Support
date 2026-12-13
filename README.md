@@ -214,7 +214,7 @@ Both tools use in-memory sample datasets and report calls to `ToolTracker`:
 
 ## Evaluation Suite
 
-`SupportAgentEvalTest` (`runGoldenDataset`) runs automated evaluations against `src/main/resources/golden-dataset.json` (10 test cases covering RAG policy reasoning, tool selection, missing order IDs, multi-tool calls, mixed policy+tool queries, policy-override safety, and out-of-scope rejection).
+`SupportAgentEvalTest` (`runGoldenDataset`) runs automated evaluations against `src/main/resources/golden-dataset.json` (50+ test cases covering RAG policy reasoning, tool selection, missing order IDs, multi-tool calls, mixed policy+tool queries, policy-override safety, and out-of-scope rejection).
 
 Each test case is validated in two stages:
 
